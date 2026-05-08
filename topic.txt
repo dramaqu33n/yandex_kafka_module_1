@@ -1,0 +1,18 @@
+1. Команда создания топика:
+
+`docker exec -it yandex_kafka_module_1-kafka-0-1 kafka-topics.sh --create --topic telemetry-topic --partitions 3 --replication-factor 2 --bootstrap-server localhost:9094`
+
+(Эта команда выполняется сразу после старта Kafka и перед запуском приложений. В моем docker-compose.yml она описана в сервисе init-topics)
+
+2. Команда описания топика:
+
+`docker exec -it yandex_kafka_module_1-kafka-0-1 kafka-topics.sh --describe --topic telemetry-topic --bootstrap-server localhost:9094`
+
+Результат:
+
+```
+Topic: telemetry-topic  TopicId: ylq_x-obR52b3XuCAH2X_Q PartitionCount: 3       ReplicationFactor: 2    Configs: 
+        Topic: telemetry-topic  Partition: 0    Leader: 0       Replicas: 0,1   Isr: 0,1
+        Topic: telemetry-topic  Partition: 1    Leader: 1       Replicas: 1,2   Isr: 1,2
+        Topic: telemetry-topic  Partition: 2    Leader: 2       Replicas: 2,0   Isr: 2,0
+```
