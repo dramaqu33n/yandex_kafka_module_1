@@ -32,6 +32,8 @@ func main() {
 		"session.timeout.ms": 6000,
 		"auto.offset.reset":  "earliest",
 		"enable.auto.commit": false,
+		"fetch.min.bytes":    1024, // брокер не ответит консьюмеру, пока не накопит 1024 байт данных
+		"fetch.max.wait.ms":  500,  // но по истечении 500 мс ответит, даже если не накопил
 	})
 	if err != nil {
 		log.Fatalf("Невозможно создать консьюмера: %s\n", err)

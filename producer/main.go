@@ -37,7 +37,14 @@ func main() {
 	defer p.Close()
 	topic := "telemetry-topic"
 	deliveryChan := make(chan kafka.Event, 100)
-	defer close(deliveryChan)
+	go func() {
+		for e := range deliveryChan {
+			m := e.(*kafka.Message)
+			if m.TopicPartition.Error != nil {
+				fmt.Printf("Ошибка доставки сообщения: %v\n", m.TopicPartition.Error)
+			}
+		}
+	}()
 
 	for i := 1; i <= 100; i++ {
 		metricType := rand.Intn(2)
@@ -55,24 +62,21 @@ func main() {
 			continue
 		}
 
-		p.Produce(&kafka.Message{
+		err = p.Produce(&kafka.Message{
 			TopicPartition: kafka.TopicPartition{
 				Topic:     &topic,
 				Partition: kafka.PartitionAny,
 			},
 			Value: telemetryJson,
 		}, deliveryChan)
-		e := <-deliveryChan
-		m := e.(*kafka.Message)
-
-		if m.TopicPartition.Error != nil {
-			fmt.Printf("Ошибка доставки сообщения: %v\n", m.TopicPartition.Error)
-		} else {
-			fmt.Printf("Отправлено: well=%s, sensor=%d, metric=%s, value=%.2f %s\n",
-				telemetry.WellID, telemetry.SensorID, telemetry.Metric, telemetry.Value, telemetry.Unit)
+		if err != nil {
+			fmt.Printf("Ошибка отправки: %v\n", err)
 		}
+		fmt.Printf("Отправлено: well=%s, sensor=%d, metric=%s, value=%.2f %s\n",
+			telemetry.WellID, telemetry.SensorID, telemetry.Metric, telemetry.Value, telemetry.Unit)
 
 		time.Sleep(100 * time.Millisecond)
 	}
 	p.Flush(1000)
+	close(deliveryChan)
 }
